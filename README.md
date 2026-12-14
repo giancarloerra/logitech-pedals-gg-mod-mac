@@ -1,4 +1,4 @@
-# Pedal Profile for Mac
+# Logitech Pedals GG Mod Mac
 
 Live pedal meters, session settings and startup profiles for 3DRap GGKit controllers.
 
@@ -8,7 +8,7 @@ Live pedal meters, session settings and startup profiles for 3DRap GGKit control
 
 Apple Silicon, macOS 14 or later and a Swift 6 toolchain. [Apple’s command-line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools)
 
-1. Extract the [source ZIP](https://github.com/giancarloerra/pedal-profile-mac/archive/refs/heads/main.zip).
+1. Extract the [source ZIP](https://github.com/giancarloerra/logitech-pedals-gg-mod-mac/archive/refs/heads/main.zip).
 2. Save `blueLogitechRevC.bin` beside `Info.plist` in the extracted folder. [Download the Rev C firmware from 3DRap](https://www.3drap.it/downloads/files/logikit/software/blueLogitechRevC.bin)
 3. Run these commands in Terminal from that folder.
 
@@ -34,7 +34,7 @@ Keep `GGKit Pedals.app` beside the `Firmware reference` folder.
 
 ## Save a startup profile
 
-Version **1.3 build 4** successfully saved startup profiles and restarted multiple times on one **3DRap GGKit PCB001C (Rev C)** controller for **Logitech G923 pedals**, running **firmware 1.0.4**. Use at your own risk.
+Version **1.3 build 4** successfully saved startup profiles and restarted multiple times on one **3DRap GGKit PCB001C (Rev C)** controller for **Logitech G923 pedals**, running **firmware 1.0.4**.
 
 1. Click **Write Startup Profile…** with the intended draft open.
 2. When prompted, unplug until the light goes out and reconnect to the same USB socket. Leave it connected until the app confirms verification or says the profile is already in flash.
@@ -44,6 +44,10 @@ Version **1.3 build 4** successfully saved startup profiles and restarted multip
 
 ## Feedback
 
-More testing on matching controllers is welcome. [Share your results](https://github.com/giancarloerra/pedal-profile-mac/issues/new) with your board revision, firmware and macOS version.
+More testing on matching controllers is welcome. [Share your results](https://github.com/giancarloerra/logitech-pedals-gg-mod-mac/issues/new) with your board revision, firmware and macOS version.
 
 [MIT License](LICENSE)
+
+---
+
+Neither Logitech nor 3DRap officially supports or endorses this project. Use at your own risk.
