@@ -1,5 +1,7 @@
 # Logitech Pedals GG Mod Mac
 
+![Pedal dashboard](screenshots/pedal-dashboard.png)
+
 View live pedal output and configure a 3DRap GGKit controller on macOS.
 
 ## Temporary and permanent settings
@@ -13,8 +15,6 @@ View live pedal output and configure a 3DRap GGKit controller on macOS.
 **On a Mac**, reconnecting resumes live pedal readings only. To reapply a saved file after power-off, manually select **Load Profile…** and then **Apply to Pedals**.
 
 **On Windows**, 3DRap’s GGKit GUI 1.1.0 automatically sends its saved settings each time it connects, or its defaults if it has no valid saved profile.
-
-![Pedal dashboard](screenshots/pedal-dashboard.png)
 
 ## Download and build
 
