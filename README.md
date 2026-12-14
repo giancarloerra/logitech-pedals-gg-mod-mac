@@ -1,6 +1,18 @@
 # Logitech Pedals GG Mod Mac
 
-Live pedal meters, session settings and startup profiles for 3DRap GGKit controllers.
+View live pedal output and configure a 3DRap GGKit controller on macOS.
+
+## Temporary and permanent settings
+
+| Button | What it does |
+| --- | --- |
+| **Apply to Pedals** | **Temporary.** Changes take effect immediately and last until the controller loses power. On restart, it loads its startup profile. |
+| **Save Profile…** | **File only.** Saves the settings as a JSON file on your Mac. **Load Profile…** opens the file for editing. |
+| **[Write Startup Profile…](#save-a-startup-profile)** | **Permanent.** Stores the settings on the controller. They load at every power-up until you replace them, even on another Mac or with the app closed. |
+
+**On a Mac**, reconnecting resumes live pedal readings only. To reapply a saved file after power-off, manually select **Load Profile…** and then **Apply to Pedals**.
+
+**On Windows**, 3DRap’s GGKit GUI 1.1.0 automatically sends its saved settings each time it connects, or its defaults if it has no valid saved profile.
 
 ![Pedal dashboard](screenshots/pedal-dashboard.png)
 
@@ -29,8 +41,8 @@ Keep `GGKit Pedals.app` beside the `Firmware reference` folder.
 ## Use
 
 1. Connect the GGKit by USB, open the app and click **Connect**. Approve USB access if macOS prompts. [Apple’s USB accessory guidance](https://support.apple.com/en-us/102282)
-2. The meters show live pedal output. Use **Load Profile…** or enter the full set of settings in the draft.
-3. **Apply to Pedals** uses the draft for the current session. **Save Profile…** exports it to JSON.
+2. Press each pedal to check its **Live** meter. The editable fields start with the app’s defaults, even when the pedals are using a permanent profile.
+3. Use **Load Profile…** or enter your settings. Check all fields before applying or writing the profile.
 
 ## Save a startup profile
 
