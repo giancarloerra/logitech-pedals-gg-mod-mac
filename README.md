@@ -49,8 +49,9 @@ Keep `GGKit Pedals.app` beside the `Firmware reference` folder.
 Version **1.3 build 4** successfully saved startup profiles and restarted multiple times on one **3DRap GGKit PCB001C (Rev C)** controller for **Logitech G923 pedals**, running **firmware 1.0.4**.
 
 1. Click **Write Startup Profile…** with the intended draft open.
-2. When prompted, unplug until the light goes out and reconnect to the same USB socket. Leave it connected until the app confirms verification or says the profile is already in flash.
-3. Unplug and reconnect once more. Check the live meters when the pedals return.
+2. When prompted, unplug until the light goes out and reconnect to the same USB socket. Keep the cable connected through writing and verification. Once **Profile saved permanently** appears, you can unplug the pedals and close the app.
+
+The pedals load the profile the next time they receive USB power, even with the app closed. To drive immediately, unplug until the light goes out and reconnect.
 
 ![Startup profile verification](screenshots/startup-profile.png)
 

@@ -76,10 +76,10 @@ final class PedalWindowModel: ObservableObject {
         }
         guard phase == .disconnected, ports.isEmpty else { return nil }
         if let startupID {
-            return startupID == verifiedStartupID ? .unplugToDrive : .starting(startupID)
+            return startupID == verifiedStartupID ? nil : .starting(startupID)
         }
         if boardDetected { return .waitingForSerial }
-        return .searching
+        return waitingForRestart ? nil : .searching
     }
 
     var connectionStatus: String {
@@ -107,7 +107,10 @@ final class PedalWindowModel: ObservableObject {
             return "Live"
         case .disconnected:
             if waitingForRestart {
-                return "Select the restarted GGKit and click Connect to check its live readings."
+                if ports.isEmpty {
+                    return "Safe to unplug. The pedals load this profile at the next USB power-up, even with the app closed."
+                }
+                return "Select the GGKit and click Connect for live readings."
             }
             return "GGKit detected. Click Connect for live readings."
         }
@@ -177,15 +180,15 @@ final class PedalWindowModel: ObservableObject {
             let backupFolder = Bundle.main.bundleURL.deletingLastPathComponent()
                 .appendingPathComponent("Firmware reference", isDirectory: true)
             let dialog = NSAlert()
-            dialog.messageText = "Save to the pedals with two USB power cycles?"
+            dialog.messageText = "Save this profile permanently on the pedals?"
             dialog.informativeText = """
-            For GGKit PCB001C, firmware 1.0.4. Each cycle means unplugging until the light goes out, then reconnecting. Click Allow if asked.
+            For GGKit PCB001C, firmware 1.0.4.
 
-            1. After confirming, cycle once to enter update mode. Give it 20 seconds after plugging in. If the board is missed, repeat this step. You can use another socket.
+            After confirming, unplug the pedals until the light goes out, then reconnect to enter update mode. Click Allow if asked.
 
-            Keep the cable connected during writing and verification. If interrupted, keep the app open and use Retry Startup Write.
+            Keep the cable connected until verification finishes. If interrupted, keep the app open and use Retry Startup Write.
 
-            2. When verification succeeds, cycle once to start the pedals. The app checks live readings automatically. If needed, repeat only this last cycle.
+            Once verified, the profile is saved. The pedals load it at the next USB power-up, even with the app closed.
             """
             dialog.addButton(withTitle: "Write Startup Profile")
             dialog.addButton(withTitle: "Cancel")
@@ -234,7 +237,7 @@ final class PedalWindowModel: ObservableObject {
                 verifiedStartupID = verified.startupID
                 reconnectOnArrival = singleBoard
                 let result = verified.written ? "The complete flash readback matched." : "The requested profile is already in flash."
-                notice = Notice(message: "\(result) No further write is needed.")
+                notice = Notice(message: result)
             } catch is CancellationError {
                 hasInterruptedStartupWrite = retryJob != nil
                 notice = Notice(message: retryJob == nil
@@ -246,7 +249,7 @@ final class PedalWindowModel: ObservableObject {
                 }
                 if retryJob != nil {
                     notice = Notice(
-                        message: "Firmware may be incomplete. \(error.localizedDescription) Keep the app open. Click Retry Startup Write and follow both cycles with the original board.",
+                        message: "Firmware may be incomplete. \(error.localizedDescription) Keep the app open and use Retry Startup Write with the original board.",
                         isError: true
                     )
                 } else {
@@ -320,7 +323,7 @@ final class PedalWindowModel: ObservableObject {
                 phase = .live
                 if waitingForRestart {
                     verifiedStartupID = nil
-                    notice = Notice(message: "Startup profile verified. The pedals are live after restart. Test each pedal now.")
+                    notice = Notice(message: "The pedals are live again. Press each pedal to check its meter.")
                 }
                 try await Task.sleep(for: .milliseconds(50))
             }
@@ -330,7 +333,7 @@ final class PedalWindowModel: ObservableObject {
             if !Task.isCancelled || applying {
                 let message: String
                 if waitingForRestart {
-                    message = "Flash verified. \(error.localizedDescription) Reconnect and click Connect to check live readings. No new write is needed."
+                    message = "Profile saved permanently. Live readings failed. \(error.localizedDescription) Click Connect to retry live readings."
                 } else if applying {
                     message = "Apply could not be confirmed. \(error.localizedDescription) Reconnect, check your draft and apply again."
                 } else {
@@ -353,7 +356,7 @@ final class PedalWindowModel: ObservableObject {
 }
 
 enum PedalScanStep: Hashable {
-    case unplugToWrite, findingUpdatePort, missedUpdatePort, unplugToDrive
+    case unplugToWrite, findingUpdatePort, missedUpdatePort
     case searching, starting(UInt64), waitingForSerial
 
     var title: String {
@@ -361,35 +364,31 @@ enum PedalScanStep: Hashable {
         case .unplugToWrite: "Waiting for you to unplug the pedals"
         case .findingUpdatePort: "Scanning USB for update mode"
         case .missedUpdatePort: "Pedals detected · Update window missed"
-        case .unplugToDrive: "Write verified · Waiting for you to unplug"
         case .searching: "Scanning USB for the GGKit"
-        case .starting: "Update mode detected · Waiting for pedal mode"
+        case .starting: "Starting pedals…"
         case .waitingForSerial: "GGKit detected · Waiting for the serial port"
         }
     }
 
     var waitingForUnplug: Bool {
-        self == .unplugToWrite || self == .unplugToDrive || self == .missedUpdatePort
+        self == .unplugToWrite || self == .missedUpdatePort
     }
 
-    func guidance(retry: Bool, restarting: Bool) -> String {
+    func guidance(retry: Bool) -> String {
         switch self {
         case .unplugToWrite:
             return "Unplug until the light goes out, then reconnect. Use the same socket or another one. Click Allow if asked."
-        case .unplugToDrive:
-            return "Safe to unplug now. Wait for the light to go out, then reconnect. The app will check live readings automatically."
         case .missedUpdatePort:
-            return "Repeat cycle 1 now. Unplug until the light goes out, reconnect and click Allow promptly. The app is still listening."
+            return "Unplug until the light goes out, reconnect and click Allow promptly. The app is still listening."
         default:
             if retry {
                 if self == .findingUpdatePort {
-                    return "Connected for 20 seconds? Repeat cycle 1. Unplug until the light goes out and try another socket. The app keeps scanning for five minutes in total."
+                    return "Connected for 20 seconds? Unplug until the light goes out and try another socket. The app keeps scanning for five minutes in total."
                 }
-                let action = restarting ? " Repeat cycle 2 only." : ""
-                return "If the GGKit has been plugged in for 20 seconds, unplug until the light goes out and try another socket.\(action) Scanning continues."
+                return "If the GGKit has been plugged in for 20 seconds, unplug until the light goes out and try another socket. Scanning continues."
             }
             if self == .findingUpdatePort {
-                return "Reconnect the GGKit and click Allow promptly. If it has been plugged in for 20 seconds, repeat cycle 1 or try another socket."
+                return "Reconnect the GGKit and click Allow promptly. If it has been plugged in for 20 seconds, unplug until the light goes out and try again."
             }
             if self == .searching {
                 return "Plug in the GGKit and click Allow if asked. Give it 20 seconds after reconnecting. If it stays offline, try another USB socket."
@@ -401,7 +400,6 @@ enum PedalScanStep: Hashable {
 
 private struct PedalScanStatus: View {
     let step: PedalScanStep
-    let restarting: Bool
     @State private var started = Date.now
 
     var body: some View {
@@ -422,7 +420,7 @@ private struct PedalScanStatus: View {
                     }
                 }
                 .monospacedDigit()
-                Text(step.guidance(retry: retry, restarting: restarting))
+                Text(step.guidance(retry: retry))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -443,7 +441,7 @@ struct PedalWindow: View {
         VStack(alignment: .leading, spacing: 18) {
             connectionControls
             if let step = model.scanStep {
-                PedalScanStatus(step: step, restarting: model.waitingForRestart)
+                PedalScanStatus(step: step)
             } else {
                 HStack(spacing: 8) {
                     if model.startupProgress != nil || model.phase == .connecting || model.phase == .disconnecting {
@@ -463,7 +461,7 @@ struct PedalWindow: View {
                     pedalControls(pedal)
                 }
             }
-            Text("Apply to Pedals lasts until power-off and needs no restart. Write Startup Profile takes two USB power cycles, one to save and one to start driving.")
+            Text("Apply to Pedals lasts until power-off. Write Startup Profile saves settings permanently for the next power-up.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -510,9 +508,9 @@ struct PedalWindow: View {
 
     @ViewBuilder private var connectionControls: some View {
         if model.startupProgress != nil {
-            Text("Power cycle 1 of 2 · Save the startup profile").font(.headline)
+            Text("Saving startup profile").font(.headline)
         } else if model.waitingForRestart && model.ports.isEmpty {
-            Text("Power cycle 2 of 2 · Start the pedals").font(.headline)
+            Text("Profile saved permanently.").font(.headline)
         } else {
             portControls
         }
@@ -522,7 +520,7 @@ struct PedalWindow: View {
         HStack(spacing: 10) {
             Picker("USB port", selection: $model.selectedPort) {
                 if model.selectedPort.isEmpty {
-                    Text(model.ports.isEmpty ? "No GGKit port" : "Select a port").tag("")
+                    Text(model.ports.isEmpty ? "Waiting for pedal port" : "Select a port").tag("")
                 }
                 ForEach(model.ports, id: \.self) { path in
                     Text(path).tag(path)
